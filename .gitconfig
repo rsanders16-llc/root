@@ -1,0 +1,10 @@
+[user]
+	name = llc
+	email = llc@rsanders16.org
+	signingkey = 34E54C0F7351DD47
+[commit]
+	gpgsign = true
+[tag]
+	gpgSign = true
+[core]
+	sshCommand = ssh -i /Volumes/rsanders16-llc/keys/ssh/id_ed25519_github -o IdentitiesOnly=yes

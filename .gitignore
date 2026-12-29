@@ -1,0 +1,32 @@
+# Compiled & Build Artifacts
+*.class
+a.out
+target/
+test-classes/
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# IDE (IntelliJ)
+*.iml
+.idea/
+!.idea/encodings.xml
+!.idea/saveactions_settings.xml
+
+# OS (macOS)
+.DS_Store
+.DocumentRevisions-V100/
+.Spotlight-V100/
+.TemporaryItems/
+.Trashes/
+.fseventsd/
+
+# Local Tools, Dependencies & Private Files
+.hledger.journal
+.ssh/*
+apache-maven-3.10.3/
+leveldb/
+onion-common/
+onion-fec/
+
+0/*.data/
+0/*.p12

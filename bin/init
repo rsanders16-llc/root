@@ -1,0 +1,46 @@
+#! /bin/sh
+
+set -o errexit
+set -o nounset
+set -o pipefail
+set -o xtrace
+
+# 1. Clean up any old keystores
+rm -f *.p12 ca.crt node.csr node.crt
+
+# 2. Generate your custom Root CA keystore (valid for 10 years)
+keytool -genkeypair -alias my-root-ca -keyalg RSA -keysize 2048 \
+  -storetype PKCS12 -keystore ca.p12 -storepass password \
+  -dname "CN=Local FEC Root CA" -ext bc=ca:true -validity 3650
+
+# 3. Export the Root CA public certificate and import it into a client truststore
+keytool -exportcert -alias my-root-ca -keystore ca.p12 -storepass password \
+  -rfc -file ca.crt
+
+keytool -importcert -noprompt -trustcacerts -alias my-root-ca \
+  -file ca.crt -keystore truststore.p12 -storepass password
+
+# 4. Generate and sign individual server keystores for ports 6816..6821
+for port in {6816..6821}; do
+  # Create the server keypair
+  keytool -genkeypair -alias server -keyalg RSA -keysize 2048 \
+    -storetype PKCS12 -keystore "${port}.keystore.p12" -storepass password \
+    -dname "CN=localhost" -validity 365
+
+  # Create a Certificate Signing Request (CSR)
+  keytool -certreq -alias server -keystore "${port}.keystore.p12" \
+    -storepass password -file node.csr
+
+  # Sign the CSR with your Root CA (including the required localhost SAN)
+  keytool -gencert -alias my-root-ca -keystore ca.p12 -storepass password \
+    -infile node.csr -outfile node.crt -rfc -validity 365 \
+    -ext "SAN=DNS:localhost,IP:127.0.0.1"
+
+  # Import the CA cert + signed server cert chain back into the node's keystore
+  cat ca.crt node.crt > chain.crt
+  keytool -importcert -noprompt -alias server \
+    -file chain.crt -keystore "${port}.keystore.p12" -storepass password
+done
+
+# 5. Clean up temporary CSR/CRT files
+rm -f ca.crt node.csr node.crt chain.crt
