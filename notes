@@ -1,0 +1,85 @@
+================================================================================
+macOS Developer Environment Setup Notes
+================================================================================
+
+1. SYSTEM PREFERENCES, BROWSER & TERMINAL UI
+--------------------------------------------------------------------------------
+- Mouse:
+  * Open Settings > Mouse and enable Secondary Click.
+
+- Browser (Firefox):
+  * Download & install: https://firefox.com
+  * Set Firefox as Default Browser.
+  * Set default home page to blank.
+
+- Terminal UI:
+  * Open Terminal > View > Hide Marks.
+
+
+2. XCODE COMMAND LINE TOOLS & MACPORTS
+--------------------------------------------------------------------------------
+- Install Xcode Command Line Tools:
+  xcode-select --install
+
+- Install MacPorts (v2.12.7 for macOS 11 Big Sur):
+
+- Update MacPorts & Install Core Packages:
+  sudo port selfupdate
+  sudo port install bash git gnupg2 gnutar gzip hledger jq maven3 openssh qemu tmux vim wget
+  sudo port select --set maven maven3
+  # Port reference pages:
+  # https://macports.org
+  # https://macports.org
+
+
+3. SHELL CONFIGURATION & FILE UTILITIES
+--------------------------------------------------------------------------------
+- Switch Default Shell to MacPorts Bash:
+  echo "/opt/local/bin/bash" | sudo tee -a /etc/shells
+  echo $SHELL
+  cat /etc/shells
+  chsh -s /opt/local/bin/bash
+
+- Shell Profile Exports (~/.bash_profile):
+  export PROMPT="$ "
+  export PATH="/opt/local/bin/gzip:/opt/local/libexec/gnubin:$PATH"
+  export GNUPGHOME="/Volumes/rsanders16-llc/keys/gnupg"
+  export JAVA_HOME=/Library/Java/JavaVirtualMachines/openjdk17/Contents/Home
+
+- Useful File Commands:
+  # Find files modified in the last 24 hours
+  find . -type f -mtime -1 -ls
+
+  # Lock critical files (Immutable Flag)
+  chflags uchg /path/to/your/file
+
+
+4. SSH & GPG KEYS (USB DRIVE)
+--------------------------------------------------------------------------------
+- SSH Key Permissions & Public Key Extraction:
+  chmod 600 /Volumes/rsanders16-llc/keys/ssh/id_ed25519_github
+  ssh-keygen -y -f /Volumes/rsanders16-llc/keys/ssh/id_ed25519_github
+
+- Decrypt & Configure GPG Keys (on USB Drive):
+  gpg -d keys.tar.gz.asc
+  chmod 700 /Volumes/rsanders16-llc/keys/gnupg
+  chmod 600 /Volumes/rsanders16-llc/keys/gnupg/*
+  gpg --list-secret-keys --keyid-format=long
+
+- Git Tag Verification (works only for annotated tags):
+  git verify-tag <tag_name>
+
+
+5. JAVA & INTELLIJ IDEA
+--------------------------------------------------------------------------------
+- Java Virtual Machines:
+  * Noted JDK path: ~/Library/Java/JavaVirtualMachines/openjdk-26.0.2.1
+  * Configured JAVA_HOME: /Library/Java/JavaVirtualMachines/openjdk17/Contents/Home
+
+- Install & Verify IntelliJ IDEA (https://jetbrains.com):
+  shasum -a 256 idea-2026.3.2.dmg
+  # Expected: 33c058cb1cd8fd93516d84f2122edc2097f0d6058dacea94ab736de90e8ad9a4
+
+- Project Directory Setup:
+  * Mark 'src' as Sources and 'test' as Tests.
+  * Open "File" -> "Project Structure" for JDK configuration.
