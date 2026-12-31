@@ -29,7 +29,6 @@ macOS Developer Environment Setup Notes
   sudo port select --set maven maven3
   # Port reference pages:
   # https://macports.org
-  # https://macports.org
 
 
 3. SHELL CONFIGURATION & FILE UTILITIES
@@ -73,13 +72,17 @@ macOS Developer Environment Setup Notes
 5. JAVA & INTELLIJ IDEA
 --------------------------------------------------------------------------------
 - Java Virtual Machines:
-  * Noted JDK path: ~/Library/Java/JavaVirtualMachines/openjdk-26.0.2.1
   * Configured JAVA_HOME: /Library/Java/JavaVirtualMachines/openjdk17/Contents/Home
 
 - Install & Verify IntelliJ IDEA (https://jetbrains.com):
   shasum -a 256 idea-2026.3.2.dmg
   # Expected: 33c058cb1cd8fd93516d84f2122edc2097f0d6058dacea94ab736de90e8ad9a4
 
+  Reset JDKS: rm -f ~/Library/Application\ Support/JetBrains/IntelliJIdea*/options/jdk.table.xml
+
 - Project Directory Setup:
   * Mark 'src' as Sources and 'test' as Tests.
   * Open "File" -> "Project Structure" for JDK configuration.
+
+mvn commands
+mvn versions:set -DnewVersion=x.y.z -DoldVersion=* -DgroupId=* -DartifactId=*
